@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const FinoraApp());
@@ -231,6 +232,85 @@ final Map<String, List<QuizQuestion>> quizData = {
   ],
 };
 
+
+// LOCAL PROGRESS STORAGE
+class FinoraProgress {
+  int xp;
+  int streak;
+  int quizzes;
+  int correct;
+  int answered;
+  String lastActiveDate;
+
+  FinoraProgress({
+    this.xp = 0,
+    this.streak = 0,
+    this.quizzes = 0,
+    this.correct = 0,
+    this.answered = 0,
+    this.lastActiveDate = '',
+  });
+
+  int get level => (xp ~/ 100) + 1;
+  int get xpInLevel => xp % 100;
+  double get accuracy => answered == 0 ? 0 : correct / answered;
+
+  static Future<FinoraProgress> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    return FinoraProgress(
+      xp: prefs.getInt('finora_xp') ?? 0,
+      streak: prefs.getInt('finora_streak') ?? 0,
+      quizzes: prefs.getInt('finora_quizzes') ?? 0,
+      correct: prefs.getInt('finora_correct') ?? 0,
+      answered: prefs.getInt('finora_answered') ?? 0,
+      lastActiveDate: prefs.getString('finora_last_active') ?? '',
+    );
+  }
+
+  Future<void> save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('finora_xp', xp);
+    await prefs.setInt('finora_streak', streak);
+    await prefs.setInt('finora_quizzes', quizzes);
+    await prefs.setInt('finora_correct', correct);
+    await prefs.setInt('finora_answered', answered);
+    await prefs.setString('finora_last_active', lastActiveDate);
+  }
+
+  void recordQuiz(int earnedXP, int score, int total) {
+    xp += earnedXP;
+    quizzes++;
+    correct += score;
+    answered += total;
+
+    final now = DateTime.now();
+    final today = '${now.year}-${now.month}-${now.day}';
+    final yesterdayDate = now.subtract(const Duration(days: 1));
+    final yesterday =
+        '${yesterdayDate.year}-${yesterdayDate.month}-${yesterdayDate.day}';
+
+    if (lastActiveDate == today) {
+      // A second quiz on the same day does not increase the streak.
+    } else if (lastActiveDate == yesterday) {
+      streak++;
+    } else {
+      streak = 1;
+    }
+    lastActiveDate = today;
+  }
+
+  List<String> get unlockedBadges {
+    final badges = <String>[];
+    if (quizzes >= 1) badges.add('First Quiz');
+    if (xp >= 100) badges.add('XP Explorer');
+    if (quizzes >= 5) badges.add('Quiz Enthusiast');
+    if (streak >= 3) badges.add('3-Day Streak');
+    if (streak >= 7) badges.add('Week Warrior');
+    if (accuracy >= 0.8 && answered >= 5) badges.add('Sharp Thinker');
+    return badges;
+  }
+}
+
 class FinoraApp extends StatelessWidget {
   const FinoraApp({super.key});
 
@@ -264,7 +344,39 @@ class QuizHomeScreen extends StatefulWidget {
 
 class _QuizHomeScreenState extends State<QuizHomeScreen> {
   String selectedCategory = 'Budgeting';
-  int totalXP = 120;
+  FinoraProgress progress = FinoraProgress();
+  bool isLoadingProgress = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  Future<void> _loadProgress() async {
+    final saved = await FinoraProgress.load();
+    if (!mounted) return;
+    setState(() {
+      progress = saved;
+      isLoadingProgress = false;
+    });
+  }
+
+  Future<void> _recordQuiz(int xp, int score, int total) async {
+    setState(() {
+      progress.recordQuiz(xp, score, total);
+    });
+    await progress.save();
+  }
+
+  void _openProgress() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProgressScreen(progress: progress),
+      ),
+    );
+  }
 
   final List<Map<String, dynamic>> categories = [
     {'name': 'Budgeting', 'icon': Icons.account_balance_wallet_rounded},
@@ -281,10 +393,8 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
       MaterialPageRoute(
         builder: (_) => QuizScreen(
           category: selectedCategory,
-          onEarnedXP: (xp) {
-            setState(() {
-              totalXP += xp;
-            });
+          onQuizCompleted: (xp, score, total) {
+            _recordQuiz(xp, score, total);
           },
         ),
       ),
@@ -345,19 +455,63 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _statCard(Icons.bolt_rounded, 'YOUR XP', '$totalXP XP'),
+                    child: _statCard(Icons.bolt_rounded, 'YOUR XP', '${progress.xp} XP'),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: _statCard(
                       Icons.local_fire_department_rounded,
                       'DAILY STREAK',
-                      '3 Days',
+                      '${progress.streak} Days',
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'LEVEL ${progress.level}',
+                    style: const TextStyle(
+                      color: purple,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${progress.xpInLevel}/100 XP to next level',
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: LinearProgressIndicator(
+                  value: progress.xpInLevel / 100,
+                  minHeight: 8,
+                  backgroundColor: const Color(0xFFE7DFFC),
+                  color: lightPurple,
+                ),
+              ),
+              const SizedBox(height: 22),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _openProgress,
+                  icon: const Icon(Icons.insights_rounded),
+                  label: const Text('View My Progress'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: purple,
+                    side: const BorderSide(color: lightPurple),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
               const Text(
                 'Your learning journey',
                 style: TextStyle(
@@ -509,12 +663,12 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
 // QUIZ / MCQ SCREEN
 class QuizScreen extends StatefulWidget {
   final String category;
-  final ValueChanged<int> onEarnedXP;
+  final void Function(int xp, int score, int total) onQuizCompleted;
 
   const QuizScreen({
     super.key,
     required this.category,
-    required this.onEarnedXP,
+    required this.onQuizCompleted,
   });
 
   @override
@@ -558,7 +712,7 @@ class _QuizScreenState extends State<QuizScreen> {
     }
 
     final earnedXP = (score * 10) + 20;
-    widget.onEarnedXP(earnedXP);
+    widget.onQuizCompleted(earnedXP, score, questions.length);
     final navigator = Navigator.of(context);
 
     navigator.pushReplacement(
@@ -573,7 +727,7 @@ class _QuizScreenState extends State<QuizScreen> {
               MaterialPageRoute(
                 builder: (_) => QuizScreen(
                   category: widget.category,
-                  onEarnedXP: widget.onEarnedXP,
+                  onQuizCompleted: widget.onQuizCompleted,
                 ),
               ),
             );
@@ -742,6 +896,134 @@ class _QuizScreenState extends State<QuizScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+// PROGRESS DASHBOARD
+class ProgressScreen extends StatelessWidget {
+  final FinoraProgress progress;
+
+  const ProgressScreen({super.key, required this.progress});
+
+  @override
+  Widget build(BuildContext context) {
+    final badges = <Map<String, dynamic>>[
+      {'name': 'First Quiz', 'detail': 'Complete your first quiz', 'icon': Icons.flag_rounded, 'unlocked': progress.quizzes >= 1},
+      {'name': 'XP Explorer', 'detail': 'Earn 100 XP', 'icon': Icons.bolt_rounded, 'unlocked': progress.xp >= 100},
+      {'name': 'Quiz Enthusiast', 'detail': 'Complete 5 quizzes', 'icon': Icons.auto_awesome_rounded, 'unlocked': progress.quizzes >= 5},
+      {'name': '3-Day Streak', 'detail': 'Learn 3 days in a row', 'icon': Icons.local_fire_department_rounded, 'unlocked': progress.streak >= 3},
+      {'name': 'Week Warrior', 'detail': 'Reach a 7-day streak', 'icon': Icons.military_tech_rounded, 'unlocked': progress.streak >= 7},
+      {'name': 'Sharp Thinker', 'detail': 'Reach 80% accuracy (5+ questions)', 'icon': Icons.psychology_rounded, 'unlocked': progress.accuracy >= 0.8 && progress.answered >= 5},
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('My Progress')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [purple, Color(0xFF8B70DF)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('YOUR FINORA JOURNEY', style: TextStyle(color: Colors.white70, letterSpacing: 1, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  Text('Level ${progress.level}', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 6),
+                  Text('${progress.xp} total XP', style: const TextStyle(color: Colors.white, fontSize: 16)),
+                  const SizedBox(height: 16),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: LinearProgressIndicator(
+                      value: progress.xpInLevel / 100,
+                      minHeight: 9,
+                      backgroundColor: Colors.white30,
+                      color: gold,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Text('${progress.xpInLevel}/100 XP to the next level', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Expanded(child: _metric('🔥', '${progress.streak}', 'Day streak')),
+                const SizedBox(width: 12),
+                Expanded(child: _metric('📝', '${progress.quizzes}', 'Quizzes')),
+                const SizedBox(width: 12),
+                Expanded(child: _metric('🎯', '${(progress.accuracy * 100).round()}%', 'Accuracy')),
+              ],
+            ),
+            const SizedBox(height: 28),
+            const Text('Achievements', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: darkText)),
+            const SizedBox(height: 6),
+            const Text('Unlock badges as you keep learning.', style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 14),
+            ...badges.map((badge) {
+              final unlocked = badge['unlocked'] as bool;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 11),
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(17),
+                  border: Border.all(color: unlocked ? lightPurple : const Color(0xFFEAE6F2)),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: unlocked ? palePurple : const Color(0xFFF1F0F4),
+                      child: Icon(badge['icon'] as IconData, color: unlocked ? purple : Colors.grey),
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(badge['name'] as String, style: const TextStyle(fontWeight: FontWeight.bold, color: darkText)),
+                          const SizedBox(height: 3),
+                          Text(badge['detail'] as String, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                    Icon(unlocked ? Icons.check_circle_rounded : Icons.lock_outline_rounded, color: unlocked ? Colors.green : Colors.grey),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _metric(String emoji, String value, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17)),
+      child: Column(
+        children: [
+          Text(emoji, style: const TextStyle(fontSize: 22)),
+          const SizedBox(height: 7),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: darkText)),
+          Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+        ],
       ),
     );
   }
