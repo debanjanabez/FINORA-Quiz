@@ -901,11 +901,11 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: categories.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: MediaQuery.of(context).size.width >= 1000 ? 3 : 2,
                   crossAxisSpacing: 14,
                   mainAxisSpacing: 14,
-                  childAspectRatio: 1.4,
+                  childAspectRatio: MediaQuery.of(context).size.width >= 1000 ? 2.05 : 1.65,
                 ),
                 itemBuilder: (context, index) {
                   final category = categories[index];
@@ -927,22 +927,56 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
                           color: isSelected ? purple : const Color(0xFFE9E2F8),
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      child: Stack(
                         children: [
-                          Icon(
-                            category['icon'] as IconData,
-                            color: isSelected ? Colors.white : purple,
-                            size: 28,
+                          Align(
+                            alignment: Alignment.topRight,
+                            child: Container(
+                              width: 43,
+                              height: 43,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? Colors.white.withValues(alpha: 0.16)
+                                    : palePurple,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                _categoryMascot(category['name'] as String),
+                                style: const TextStyle(fontSize: 23),
+                              ),
+                            ),
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            category['name'] as String,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                              color: isSelected ? Colors.white : darkText,
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  category['icon'] as IconData,
+                                  color: isSelected ? Colors.white : purple,
+                                  size: 21,
+                                ),
+                                const SizedBox(height: 9),
+                                Text(
+                                  category['name'] as String,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                    color: isSelected ? Colors.white : darkText,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'Tap to practice',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: isSelected ? Colors.white70 : Colors.grey,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -975,6 +1009,25 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
         ),
       ),
     );
+  }
+
+  String _categoryMascot(String category) {
+    switch (category) {
+      case 'Budgeting':
+        return '🦉';
+      case 'Saving':
+        return '🐷';
+      case 'Banking & Interest':
+        return '🐻';
+      case 'Digital Safety':
+        return '🦊';
+      case 'Loans':
+        return '🐼';
+      case 'Investments':
+        return '🐸';
+      default:
+        return '🐣';
+    }
   }
 
   Widget _statCard(IconData icon, String title, String value) {
