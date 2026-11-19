@@ -28,210 +28,561 @@ class QuizQuestion {
   });
 }
 
-// QUESTION BANK
+// QUESTION BANK — 15 questions per category, ordered Easy → Medium → Hard
 final Map<String, List<QuizQuestion>> quizData = {
-  'Budgeting': [
+  "Budgeting": [
     QuizQuestion(
-      question: 'What is a budget?',
-      options: [
-        'A shopping list',
-        'A plan for income and expenses',
-        'A type of loan',
-        'A bank account',
-      ],
+      question: "What is a budget?",
+      options: ["A shopping list", "A plan for income and expenses", "A type of loan", "A bank account"],
       answer: 1,
-      explanation: 'A budget helps you plan how to spend and save your money.',
+      explanation: "A budget plans how money will be earned, spent and saved.",
     ),
     QuizQuestion(
-      question: 'What does income mean?',
-      options: ['Money earned', 'Money borrowed', 'Money spent', 'Money lost'],
+      question: "What does income mean?",
+      options: ["Money earned or received", "Money borrowed", "Money spent", "Money lost"],
       answer: 0,
-      explanation: 'Income is the money you receive, such as salary or allowance.',
+      explanation: "Income is money you receive, such as salary or allowance.",
     ),
     QuizQuestion(
-      question: 'Which is a fixed expense?',
-      options: ['Movie tickets', 'Shopping', 'Monthly rent', 'Eating out'],
+      question: "Which is usually a fixed expense?",
+      options: ["Movie tickets", "Monthly rent", "Snacks", "Shopping"],
+      answer: 1,
+      explanation: "Rent is generally a regular fixed expense.",
+    ),
+    QuizQuestion(
+      question: "What is a need?",
+      options: ["A new gaming console", "A designer bag", "Basic food", "A concert ticket"],
       answer: 2,
-      explanation: 'Rent is generally a fixed recurring expense.',
+      explanation: "Needs are essentials such as food, housing and basic transport.",
+    ),
+    QuizQuestion(
+      question: "What is a good first step when making a budget?",
+      options: ["Track income and expenses", "Buy something immediately", "Ignore small expenses", "Borrow money"],
+      answer: 0,
+      explanation: "Knowing what comes in and goes out helps you plan.",
+    ),
+    QuizQuestion(
+      question: "You receive ₹5,000 and spend ₹3,800. How much remains?",
+      options: ["₹800", "₹1,000", "₹1,200", "₹1,800"],
+      answer: 2,
+      explanation: "₹5,000 minus ₹3,800 leaves ₹1,200.",
+    ),
+    QuizQuestion(
+      question: "Which expense is variable?",
+      options: ["Monthly rent", "Fixed subscription", "Electricity bill", "Loan instalment with fixed EMI"],
+      answer: 2,
+      explanation: "A variable expense can change from month to month.",
+    ),
+    QuizQuestion(
+      question: "What does the 50/30/20 rule suggest?",
+      options: ["Spend all income", "Divide needs, wants and savings", "Save only when rich", "Borrow 20%"],
+      answer: 1,
+      explanation: "It is a guideline: 50% needs, 30% wants and 20% savings.",
+    ),
+    QuizQuestion(
+      question: "Why track small purchases?",
+      options: ["They never matter", "They can add up over time", "They increase income", "They reduce taxes automatically"],
+      answer: 1,
+      explanation: "Small frequent expenses can become a large total.",
+    ),
+    QuizQuestion(
+      question: "Your expenses exceed your income. What should you do first?",
+      options: ["Take another loan", "Review and reduce non-essential spending", "Stop tracking", "Use all savings for shopping"],
+      answer: 1,
+      explanation: "Reviewing spending helps bring the budget back within income.",
+    ),
+    QuizQuestion(
+      question: "You earn ₹12,000. Using a 20% savings target, how much should you save?",
+      options: ["₹1,200", "₹2,000", "₹2,400", "₹3,000"],
+      answer: 2,
+      explanation: "20% of ₹12,000 is ₹2,400.",
+    ),
+    QuizQuestion(
+      question: "A yearly subscription costs ₹1,200. What is its monthly equivalent?",
+      options: ["₹50", "₹100", "₹120", "₹200"],
+      answer: 1,
+      explanation: "₹1,200 divided by 12 months is ₹100.",
+    ),
+    QuizQuestion(
+      question: "Your income falls unexpectedly. Which budget change is most sensible?",
+      options: ["Increase wants spending", "Prioritise essentials and pause optional costs", "Ignore the change", "Use credit for every purchase"],
+      answer: 1,
+      explanation: "Adjusting flexible spending protects essential payments.",
+    ),
+    QuizQuestion(
+      question: "You have ₹2,000 left after essentials. A goal needs ₹1,500 and fun costs ₹1,000. What is the shortfall if you do both?",
+      options: ["₹0", "₹250", "₹500", "₹1,000"],
+      answer: 2,
+      explanation: "Together they cost ₹2,500, which is ₹500 above the amount available.",
+    ),
+    QuizQuestion(
+      question: "Why review a budget regularly?",
+      options: ["Income and expenses can change", "Budgets never change", "To avoid saving", "To increase fees"],
+      answer: 0,
+      explanation: "Regular reviews keep a budget realistic and useful.",
     ),
   ],
-  'Saving': [
+  "Saving": [
     QuizQuestion(
-      question: 'Why should you save money?',
-      options: [
-        'To avoid planning',
-        'To prepare for future needs',
-        'To spend everything later',
-        'To increase expenses',
-      ],
+      question: "Why should you save money?",
+      options: ["To avoid planning", "To prepare for future needs", "To spend everything later", "To increase expenses"],
       answer: 1,
-      explanation: 'Savings help you prepare for emergencies and future goals.',
+      explanation: "Savings help prepare for emergencies and future goals.",
     ),
     QuizQuestion(
-      question: 'What is an emergency fund?',
-      options: [
-        'Money for shopping',
-        'Money for vacations',
-        'Money kept for unexpected expenses',
-        'Money spent every day',
-      ],
+      question: "What is an emergency fund?",
+      options: ["Money for shopping", "Money for vacations", "Money kept for unexpected expenses", "Money spent every day"],
       answer: 2,
-      explanation: 'An emergency fund provides support during unexpected situations.',
+      explanation: "An emergency fund supports you during unexpected situations.",
     ),
     QuizQuestion(
-      question: 'Which habit helps build savings?',
-      options: [
-        'Saving regularly',
-        'Ignoring expenses',
-        'Borrowing frequently',
-        'Spending impulsively',
-      ],
+      question: "Which habit helps build savings?",
+      options: ["Saving regularly", "Ignoring expenses", "Borrowing frequently", "Spending impulsively"],
       answer: 0,
-      explanation: 'Consistent saving helps you build money over time.',
+      explanation: "Consistent saving helps build money over time.",
+    ),
+    QuizQuestion(
+      question: "Where is money generally safer for short-term goals?",
+      options: ["A regulated bank savings account", "A random online link", "An unverified scheme", "A friend's wallet"],
+      answer: 0,
+      explanation: "A bank savings account is designed to hold deposits securely.",
+    ),
+    QuizQuestion(
+      question: "What does 'pay yourself first' mean?",
+      options: ["Save a portion before discretionary spending", "Spend before earning", "Never pay bills", "Borrow to save"],
+      answer: 0,
+      explanation: "Set aside savings when income arrives, before optional spending.",
+    ),
+    QuizQuestion(
+      question: "You save ₹300 every week for 4 weeks. How much do you save?",
+      options: ["₹900", "₹1,000", "₹1,200", "₹1,500"],
+      answer: 2,
+      explanation: "₹300 multiplied by 4 is ₹1,200.",
+    ),
+    QuizQuestion(
+      question: "Which is a short-term savings goal?",
+      options: ["Retirement in 35 years", "Buying a laptop in 6 months", "A house in 20 years", "College fund for a newborn"],
+      answer: 1,
+      explanation: "A purchase planned within six months is a short-term goal.",
+    ),
+    QuizQuestion(
+      question: "Why keep emergency savings accessible?",
+      options: ["Emergencies need quick funds", "It guarantees high returns", "It removes all risk", "It avoids budgeting"],
+      answer: 0,
+      explanation: "Emergency funds should be available when unexpected costs arise.",
+    ),
+    QuizQuestion(
+      question: "What is compound interest?",
+      options: ["Interest only on the original amount", "Interest on principal and accumulated interest", "A bank penalty", "A monthly tax"],
+      answer: 1,
+      explanation: "Compound interest earns interest on previously earned interest too.",
+    ),
+    QuizQuestion(
+      question: "Which approach can make saving easier?",
+      options: ["Set an automatic transfer", "Wait for leftover money every time", "Avoid a goal", "Spend first"],
+      answer: 0,
+      explanation: "Automatic transfers help make saving consistent.",
+    ),
+    QuizQuestion(
+      question: "You need ₹6,000 in 5 months. How much should you save monthly?",
+      options: ["₹600", "₹1,000", "₹1,200", "₹1,500"],
+      answer: 2,
+      explanation: "₹6,000 divided by 5 is ₹1,200 per month.",
+    ),
+    QuizQuestion(
+      question: "Why might inflation affect savings?",
+      options: ["It can reduce purchasing power", "It guarantees higher returns", "It stops prices changing", "It removes bank risk"],
+      answer: 0,
+      explanation: "When prices rise, the same amount of money buys less.",
+    ),
+    QuizQuestion(
+      question: "An account pays 5% simple annual interest on ₹10,000. Interest after one year is:",
+      options: ["₹50", "₹500", "₹1,000", "₹5,000"],
+      answer: 1,
+      explanation: "5% of ₹10,000 is ₹500.",
+    ),
+    QuizQuestion(
+      question: "You have an emergency fund and a long-term goal. Which is sensible?",
+      options: ["Use emergency money for every sale", "Keep emergency savings separate from goal savings", "Invest all emergency money in one risky asset", "Stop tracking both"],
+      answer: 1,
+      explanation: "Separate funds help protect emergency money from planned spending.",
+    ),
+    QuizQuestion(
+      question: "A savings plan is falling behind. What should you review?",
+      options: ["Goal timeline and regular contribution", "Only the bank logo", "Your friend's spending", "Nothing"],
+      answer: 0,
+      explanation: "Adjusting the contribution or timeline can make the plan achievable.",
     ),
   ],
-  'Banking & Interest': [
+  "Banking & Interest": [
     QuizQuestion(
-      question: 'What is interest?',
-      options: [
-        'A bank fee only',
-        'The cost of borrowing or reward for saving money',
-        'A type of tax',
-        'A shopping discount',
-      ],
+      question: "What is interest?",
+      options: ["A bank fee only", "The cost of borrowing or reward for saving", "A type of tax", "A shopping discount"],
       answer: 1,
-      explanation: 'Interest is paid on savings or charged on borrowed money.',
+      explanation: "Interest is paid on savings or charged on borrowed money.",
     ),
     QuizQuestion(
-      question: 'What is a savings account?',
-      options: [
-        'An account used to store money',
-        'A loan agreement',
-        'A stock exchange',
-        'A credit card',
-      ],
+      question: "What is a savings account?",
+      options: ["An account used to store money", "A loan agreement", "A stock exchange", "A credit card"],
       answer: 0,
-      explanation: 'A savings account lets you deposit and withdraw money while earning interest.',
+      explanation: "A savings account lets you deposit and withdraw money and may earn interest.",
     ),
     QuizQuestion(
-      question: 'What does ATM stand for?',
-      options: [
-        'Automatic Transfer Method',
-        'Any Time Money',
-        'Automated Teller Machine',
-        'Account Transfer Mode',
-      ],
+      question: "What does ATM stand for?",
+      options: ["Automatic Transfer Method", "Any Time Money", "Automated Teller Machine", "Account Transfer Mode"],
       answer: 2,
-      explanation: 'ATM stands for Automated Teller Machine.',
+      explanation: "ATM stands for Automated Teller Machine.",
+    ),
+    QuizQuestion(
+      question: "What is a bank statement?",
+      options: ["A record of account transactions", "A loan application", "A debit card PIN", "A stock price list"],
+      answer: 0,
+      explanation: "A bank statement summarises money entering and leaving an account.",
+    ),
+    QuizQuestion(
+      question: "What is a debit card generally linked to?",
+      options: ["Your bank account", "A company's shares", "A personal loan only", "A tax return"],
+      answer: 0,
+      explanation: "Debit card purchases usually draw from the linked bank account.",
+    ),
+    QuizQuestion(
+      question: "What is the principal in a deposit?",
+      options: ["The original amount deposited", "The interest earned only", "A penalty", "The bank branch"],
+      answer: 0,
+      explanation: "Principal is the starting amount on which interest may be calculated.",
+    ),
+    QuizQuestion(
+      question: "If you deposit ₹2,000 and earn ₹100 interest, what is the balance?",
+      options: ["₹2,000", "₹2,050", "₹2,100", "₹2,200"],
+      answer: 2,
+      explanation: "₹2,000 plus ₹100 equals ₹2,100.",
+    ),
+    QuizQuestion(
+      question: "Which interest rate is usually better for a borrower, all else equal?",
+      options: ["Lower rate", "Higher rate", "Rate does not matter", "Any rate above 50%"],
+      answer: 0,
+      explanation: "A lower borrowing rate generally means less interest cost.",
+    ),
+    QuizQuestion(
+      question: "What is a minimum balance requirement?",
+      options: ["A minimum amount an account may need to maintain", "The maximum ATM withdrawal", "A PIN length", "A loan duration"],
+      answer: 0,
+      explanation: "Some accounts require a specified minimum balance.",
+    ),
+    QuizQuestion(
+      question: "What is a UPI transaction linked to?",
+      options: ["A bank account", "A paper cheque only", "A stock exchange", "A passport"],
+      answer: 0,
+      explanation: "UPI enables bank-account-to-bank-account digital payments.",
+    ),
+    QuizQuestion(
+      question: "A bank advertises 6% annual simple interest on ₹20,000. What is one year's interest?",
+      options: ["₹600", "₹1,000", "₹1,200", "₹2,000"],
+      answer: 2,
+      explanation: "6% of ₹20,000 is ₹1,200.",
+    ),
+    QuizQuestion(
+      question: "Why compare annual percentage rates and fees before borrowing?",
+      options: ["To understand the total borrowing cost", "To choose the prettiest card", "To avoid reading terms", "To guarantee approval"],
+      answer: 0,
+      explanation: "Rates and fees together help reveal the actual cost.",
+    ),
+    QuizQuestion(
+      question: "What is the effect of compounding more frequently, with the same nominal rate?",
+      options: ["It can increase the effective return", "It always removes interest", "It halves principal", "It makes the rate zero"],
+      answer: 0,
+      explanation: "More frequent compounding can produce a higher effective return.",
+    ),
+    QuizQuestion(
+      question: "What should you do if a bank statement shows an unfamiliar transaction?",
+      options: ["Report it promptly to the bank", "Ignore it", "Share your PIN online", "Delete the statement"],
+      answer: 0,
+      explanation: "Prompt reporting helps the bank investigate unauthorised activity.",
+    ),
+    QuizQuestion(
+      question: "A loan has a floating interest rate. What does that mean?",
+      options: ["The rate can change over time", "The rate is always zero", "The principal disappears", "The loan is a gift"],
+      answer: 0,
+      explanation: "Floating rates may move when the benchmark or lender rate changes.",
     ),
   ],
-  'Digital Safety': [
+  "Digital Safety": [
     QuizQuestion(
-      question: 'Should you share your UPI PIN?',
-      options: [
-        'With friends',
-        'With callers claiming to be bank staff',
-        'Never share it',
-        'On social media',
-      ],
+      question: "Should you share your UPI PIN?",
+      options: ["With friends", "With callers claiming to be bank staff", "Never share it", "On social media"],
       answer: 2,
-      explanation: 'Never share your UPI PIN, OTP or banking passwords.',
+      explanation: "Never share your UPI PIN, OTP or banking passwords.",
     ),
     QuizQuestion(
-      question: 'What should you do with a suspicious payment link?',
-      options: [
-        'Click immediately',
-        'Forward it',
-        'Enter your bank details',
-        'Avoid clicking and verify the source',
-      ],
+      question: "What should you do with a suspicious payment link?",
+      options: ["Click immediately", "Forward it", "Enter your bank details", "Avoid clicking and verify the source"],
       answer: 3,
-      explanation: 'Suspicious links may be phishing attempts designed to steal information.',
+      explanation: "Suspicious links may be phishing attempts.",
     ),
     QuizQuestion(
-      question: 'When do you enter your UPI PIN?',
-      options: [
-        'To receive every payment',
-        'To authorise a payment',
-        'To check a message',
-        'To receive an OTP',
-      ],
+      question: "When do you enter your UPI PIN?",
+      options: ["To receive every payment", "To authorise a payment", "To check a message", "To receive an OTP"],
       answer: 1,
-      explanation: 'A UPI PIN is used to authorise payments, not to receive money.',
+      explanation: "A UPI PIN authorises payments; it is not needed to receive money.",
     ),
-  ],
-  'Loans': [
     QuizQuestion(
-      question: 'What is a loan?',
-      options: [
-        'Money borrowed that must be repaid',
-        'Free money',
-        'A savings account',
-        'A salary',
-      ],
+      question: "What is an OTP?",
+      options: ["One-Time Password", "Online Transfer Price", "Open Transaction Profile", "Official Tax Payment"],
       answer: 0,
-      explanation: 'A loan is borrowed money that must be repaid, usually with interest.',
+      explanation: "An OTP is a temporary code used to verify an action.",
     ),
     QuizQuestion(
-      question: 'What is the principal amount?',
-      options: [
-        'The interest paid',
-        'The original amount borrowed',
-        'A late fee',
-        'The monthly income',
-      ],
+      question: "What makes a password stronger?",
+      options: ["Using your name only", "A long unique mix of characters", "Using 123456", "Sharing it with friends"],
       answer: 1,
-      explanation: 'Principal is the original amount borrowed before interest.',
+      explanation: "Long, unique passwords are harder to guess.",
     ),
     QuizQuestion(
-      question: 'What happens if you miss loan payments?',
-      options: [
-        'Your loan disappears',
-        'Your interest becomes zero',
-        'You may face penalties and credit-score damage',
-        'You receive a reward',
-      ],
+      question: "A caller asks for your OTP to reverse a payment. What should you do?",
+      options: ["Share it quickly", "Refuse and contact your bank through official channels", "Post it publicly", "Install their app"],
+      answer: 1,
+      explanation: "Banks do not need you to disclose an OTP to callers.",
+    ),
+    QuizQuestion(
+      question: "What is phishing?",
+      options: ["A method to steal information using fake messages or sites", "A type of savings account", "A safe payment method", "A budgeting rule"],
+      answer: 0,
+      explanation: "Phishing tricks people into revealing sensitive information.",
+    ),
+    QuizQuestion(
+      question: "Why enable two-factor authentication?",
+      options: ["It adds another layer of account security", "It removes passwords", "It guarantees no scams", "It shares your details"],
+      answer: 0,
+      explanation: "A second verification step makes account access harder for attackers.",
+    ),
+    QuizQuestion(
+      question: "You receive a collect request you did not expect. What is safest?",
+      options: ["Approve it", "Decline and verify with the sender", "Enter your PIN", "Forward to everyone"],
+      answer: 1,
+      explanation: "Do not approve unknown payment requests.",
+    ),
+    QuizQuestion(
+      question: "What should you check before entering bank details on a website?",
+      options: ["The genuine website address and secure connection", "The number of pop-ups", "The colour of the page only", "The number of advertisements"],
+      answer: 0,
+      explanation: "Check the domain carefully and use trusted official sites.",
+    ),
+    QuizQuestion(
+      question: "A stranger offers a reward if you scan a QR code and enter your PIN. This is:",
+      options: ["A guaranteed reward", "A warning sign of a scam", "A bank requirement", "A savings scheme"],
+      answer: 1,
+      explanation: "Unexpected rewards and PIN requests are common scam warning signs.",
+    ),
+    QuizQuestion(
+      question: "What is the safest way to use public Wi-Fi for banking?",
+      options: ["Avoid sensitive transactions on untrusted networks", "Share passwords with the network owner", "Disable all security", "Use any link sent by strangers"],
+      answer: 0,
+      explanation: "Untrusted public networks can expose sensitive information.",
+    ),
+    QuizQuestion(
+      question: "You lose your phone with banking apps installed. What should you do first?",
+      options: ["Contact your bank and mobile provider to secure access", "Wait a week", "Post your passwords", "Ignore it"],
+      answer: 0,
+      explanation: "Promptly block access and secure accounts and SIM services.",
+    ),
+    QuizQuestion(
+      question: "Why should you verify a payment recipient before sending money?",
+      options: ["Transfers may be difficult to reverse", "It increases your credit score", "It guarantees cashback", "It hides your identity"],
+      answer: 0,
+      explanation: "Checking recipient details helps prevent mistaken transfers.",
+    ),
+    QuizQuestion(
+      question: "A message claims your account will close unless you click now. Best response?",
+      options: ["Click the link", "Reply with your PIN", "Use the bank's official app/site to verify", "Forward your OTP"],
       answer: 2,
-      explanation: 'Missing repayments can result in penalties and affect your credit history.',
+      explanation: "Urgent threats are common phishing tactics; verify independently.",
     ),
   ],
-  'Investments': [
+  "Loans": [
     QuizQuestion(
-      question: 'What is a stock?',
-      options: [
-        'A type of bank loan',
-        'A grocery product',
-        'A monthly bill',
-        'A share of ownership in a company',
-      ],
-      answer: 3,
-      explanation: 'Buying a stock means owning a small share of a company.',
+      question: "What is a loan?",
+      options: ["Money borrowed that must be repaid", "Free money", "A savings account", "A salary"],
+      answer: 0,
+      explanation: "A loan is borrowed money that must be repaid, usually with interest.",
     ),
     QuizQuestion(
-      question: 'What is diversification?',
-      options: [
-        'Investing all money in one stock',
-        'Spreading investments across different assets',
-        'Avoiding all investments',
-        'Borrowing to invest',
-      ],
+      question: "What is the principal amount?",
+      options: ["The interest paid", "The original amount borrowed", "A late fee", "The monthly income"],
       answer: 1,
-      explanation: 'Diversification spreads risk across different investments.',
+      explanation: "Principal is the original amount borrowed before interest.",
     ),
     QuizQuestion(
-      question: 'Which statement about investments is correct?',
-      options: [
-        'All investments guarantee profit',
-        'Stocks never lose value',
-        'Investments involve risk',
-        'Returns are always fixed',
-      ],
+      question: "What happens if you miss loan payments?",
+      options: ["Your loan disappears", "Your interest becomes zero", "You may face penalties and credit-score damage", "You receive a reward"],
       answer: 2,
-      explanation: 'Investment values can rise or fall, so returns are not guaranteed.',
+      explanation: "Missing repayments can lead to penalties and affect credit history.",
+    ),
+    QuizQuestion(
+      question: "What is collateral?",
+      options: ["An asset pledged as security for a loan", "A monthly salary", "A bank password", "A savings goal"],
+      answer: 0,
+      explanation: "Collateral is an asset a lender may claim if a secured loan is not repaid.",
+    ),
+    QuizQuestion(
+      question: "What is an EMI?",
+      options: ["Equated Monthly Instalment", "Extra Money Income", "Estimated Market Interest", "Electronic Money Identity"],
+      answer: 0,
+      explanation: "EMI is a fixed periodic repayment amount, commonly monthly.",
+    ),
+    QuizQuestion(
+      question: "If you borrow ₹10,000 and repay ₹11,000 in total, how much extra did you pay?",
+      options: ["₹100", "₹500", "₹1,000", "₹2,000"],
+      answer: 2,
+      explanation: "₹11,000 minus ₹10,000 is ₹1,000.",
+    ),
+    QuizQuestion(
+      question: "What does a credit score help lenders assess?",
+      options: ["Credit repayment history and risk", "Your favourite subject", "Your phone model", "Your savings goal"],
+      answer: 0,
+      explanation: "A credit score summarises information about borrowing and repayment.",
+    ),
+    QuizQuestion(
+      question: "Which loan usually has a lower rate, all else equal?",
+      options: ["A secured loan with suitable collateral", "An unsecured loan", "A payday loan", "A loan with hidden fees"],
+      answer: 0,
+      explanation: "Collateral can reduce lender risk, though terms vary.",
+    ),
+    QuizQuestion(
+      question: "Why read loan terms before signing?",
+      options: ["To understand rates, fees and repayment conditions", "To make the process longer", "Because terms never matter", "To avoid knowing the EMI"],
+      answer: 0,
+      explanation: "The agreement explains the obligations and total cost.",
+    ),
+    QuizQuestion(
+      question: "What is a late payment fee?",
+      options: ["A charge for paying after the due date", "A savings reward", "A loan discount", "A tax refund"],
+      answer: 0,
+      explanation: "Lenders may charge fees when repayments are late.",
+    ),
+    QuizQuestion(
+      question: "A ₹50,000 loan charges 10% simple annual interest. Approximate one-year interest?",
+      options: ["₹500", "₹2,500", "₹5,000", "₹10,000"],
+      answer: 2,
+      explanation: "10% of ₹50,000 is ₹5,000.",
+    ),
+    QuizQuestion(
+      question: "Why compare the total amount payable, not just EMI?",
+      options: ["A smaller EMI can come with a longer term and higher total cost", "EMI tells you every fee", "Total payable is always identical", "Loan term has no effect"],
+      answer: 0,
+      explanation: "A longer repayment term can increase total interest.",
+    ),
+    QuizQuestion(
+      question: "What is a floating-rate loan?",
+      options: ["A loan whose interest rate can change", "A loan with no repayment", "A loan paid only in cash", "A loan with guaranteed zero fees"],
+      answer: 0,
+      explanation: "The interest rate may change with a benchmark or lender reset.",
+    ),
+    QuizQuestion(
+      question: "Before taking a loan, what should you assess?",
+      options: ["Whether repayments fit your budget", "Only the advertised EMI", "Whether a friend has one", "The lender's logo"],
+      answer: 0,
+      explanation: "Affordability means checking income, expenses and repayment ability.",
+    ),
+    QuizQuestion(
+      question: "What is the risk of borrowing to repay another unaffordable loan?",
+      options: ["Debt can grow into a cycle", "All interest disappears", "Credit score always rises", "It guarantees lower costs"],
+      answer: 0,
+      explanation: "Repeated borrowing can deepen financial difficulty.",
+    ),
+  ],
+  "Investments": [
+    QuizQuestion(
+      question: "What is a stock?",
+      options: ["A type of bank loan", "A grocery product", "A monthly bill", "A share of ownership in a company"],
+      answer: 3,
+      explanation: "Buying a stock means owning a small share of a company.",
+    ),
+    QuizQuestion(
+      question: "What is diversification?",
+      options: ["Investing all money in one stock", "Spreading investments across different assets", "Avoiding all investments", "Borrowing to invest"],
+      answer: 1,
+      explanation: "Diversification spreads risk across different investments.",
+    ),
+    QuizQuestion(
+      question: "Which statement about investments is correct?",
+      options: ["All investments guarantee profit", "Stocks never lose value", "Investments involve risk", "Returns are always fixed"],
+      answer: 2,
+      explanation: "Investment values can rise or fall, so returns are not guaranteed.",
+    ),
+    QuizQuestion(
+      question: "What is a dividend?",
+      options: ["A portion of company profit distributed to shareholders", "A bank loan fee", "A tax penalty", "A stock market holiday"],
+      answer: 0,
+      explanation: "Some companies distribute part of their profits to shareholders.",
+    ),
+    QuizQuestion(
+      question: "What is a stock exchange?",
+      options: ["A marketplace where securities are traded", "A savings jar", "A loan agreement", "A payment password"],
+      answer: 0,
+      explanation: "Stock exchanges provide a regulated marketplace for trading securities.",
+    ),
+    QuizQuestion(
+      question: "If you buy one share for ₹100 and sell it for ₹120, what is the gain before costs?",
+      options: ["₹10", "₹20", "₹100", "₹120"],
+      answer: 1,
+      explanation: "₹120 minus ₹100 is a ₹20 gain.",
+    ),
+    QuizQuestion(
+      question: "What is a mutual fund?",
+      options: ["A pool of money invested in a portfolio", "A personal loan", "A bank PIN", "A fixed monthly bill"],
+      answer: 0,
+      explanation: "A mutual fund pools investors' money and invests according to its objective.",
+    ),
+    QuizQuestion(
+      question: "What does risk tolerance mean?",
+      options: ["How much investment uncertainty or loss you can handle", "How much tax you pay", "How many apps you own", "How often you check prices"],
+      answer: 0,
+      explanation: "Risk tolerance reflects your ability and willingness to handle fluctuations.",
+    ),
+    QuizQuestion(
+      question: "Why might an investor use an index fund?",
+      options: ["To track the performance of a market index", "To guarantee profit", "To avoid all market risk", "To borrow shares"],
+      answer: 0,
+      explanation: "Index funds aim to follow a chosen market index.",
+    ),
+    QuizQuestion(
+      question: "What is liquidity?",
+      options: ["How easily an asset can be converted to cash", "The company's logo", "The annual tax rate", "A guaranteed return"],
+      answer: 0,
+      explanation: "Liquid assets can generally be sold or converted to cash quickly.",
+    ),
+    QuizQuestion(
+      question: "You invest ₹2,000 and its value falls by 10%. What is it worth?",
+      options: ["₹1,600", "₹1,800", "₹1,900", "₹2,200"],
+      answer: 1,
+      explanation: "A 10% fall is ₹200, leaving ₹1,800.",
+    ),
+    QuizQuestion(
+      question: "What is the main benefit of a long investment horizon?",
+      options: ["More time to ride out market fluctuations", "No chance of loss", "Guaranteed high returns", "No need to diversify"],
+      answer: 0,
+      explanation: "A longer horizon can give investments more time to recover, but risk remains.",
+    ),
+    QuizQuestion(
+      question: "What does a bond generally represent?",
+      options: ["A loan made by an investor to an issuer", "Ownership of a house", "A bank password", "A shopping coupon"],
+      answer: 0,
+      explanation: "Bond investors lend money to an issuer in return for promised payments.",
+    ),
+    QuizQuestion(
+      question: "Why is investing all your money in one company risky?",
+      options: ["Your outcome depends heavily on one company's performance", "It guarantees diversification", "It removes market risk", "It guarantees dividends"],
+      answer: 0,
+      explanation: "Concentration makes a portfolio more exposed to one company.",
+    ),
+    QuizQuestion(
+      question: "What is the difference between saving and investing?",
+      options: ["Investing usually involves risk in pursuit of returns; saving prioritises access and stability", "They are exactly the same", "Saving always loses money", "Investing guarantees returns"],
+      answer: 0,
+      explanation: "Investing accepts risk to seek growth; savings are typically more accessible and stable.",
     ),
   ],
 };
-
 
 // LOCAL PROGRESS STORAGE
 class FinoraProgress {
@@ -307,6 +658,7 @@ class FinoraProgress {
     if (streak >= 3) badges.add('3-Day Streak');
     if (streak >= 7) badges.add('Week Warrior');
     if (accuracy >= 0.8 && answered >= 5) badges.add('Sharp Thinker');
+    if (xp >= 500) badges.add('XP Collector');
     return badges;
   }
 }
@@ -680,23 +1032,59 @@ class _QuizScreenState extends State<QuizScreen> {
   int? selectedAnswer;
   int score = 0;
   bool answered = false;
-
-  late final List<QuizQuestion> questions;
+  bool isLoading = true;
+  int currentCombo = 0;
+  int bestCombo = 0;
+  int quizAttempt = 0;
+  late List<QuizQuestion> questions;
 
   @override
   void initState() {
     super.initState();
-    questions = quizData[widget.category] ?? quizData['Budgeting']!;
+    _loadRotatingQuestions();
+  }
+
+  Future<void> _loadRotatingQuestions() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = 'finora_${widget.category.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}_cursor';
+    final cursor = prefs.getInt(key) ?? 0;
+    final bank = quizData[widget.category] ?? quizData['Budgeting']!;
+    // The bank is arranged as 5 Easy, 5 Medium and 5 Hard questions.
+    // Each attempt takes the next five; the sequence is saved across app restarts.
+    final selected = List<QuizQuestion>.generate(
+      5,
+      (i) => bank[(cursor + i) % bank.length],
+    );
+    final nextCursor = (cursor + 5) % bank.length;
+    await prefs.setInt(key, nextCursor);
+    await prefs.setInt(
+      'finora_${widget.category.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}_attempts',
+      (prefs.getInt('finora_${widget.category.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}_attempts') ?? 0) + 1,
+    );
+    if (!mounted) return;
+    setState(() {
+      questions = selected;
+      quizAttempt = cursor ~/ 5;
+      isLoading = false;
+    });
+  }
+
+  String get difficultyLabel {
+    final level = (quizAttempt % 3);
+    return level == 0 ? 'EASY' : level == 1 ? 'MEDIUM' : 'HARD';
   }
 
   void checkAnswer(int index) {
     if (answered) return;
-
     setState(() {
       selectedAnswer = index;
       answered = true;
       if (index == questions[currentQuestion].answer) {
         score++;
+        currentCombo++;
+        if (currentCombo > bestCombo) bestCombo = currentCombo;
+      } else {
+        currentCombo = 0;
       }
     });
   }
@@ -711,7 +1099,9 @@ class _QuizScreenState extends State<QuizScreen> {
       return;
     }
 
-    final earnedXP = (score * 10) + 20;
+    final perfectBonus = score == questions.length ? 25 : 0;
+    final comboBonus = bestCombo >= 3 ? 10 : 0;
+    final earnedXP = (score * 10) + 20 + perfectBonus + comboBonus;
     widget.onQuizCompleted(earnedXP, score, questions.length);
     final navigator = Navigator.of(context);
 
@@ -739,6 +1129,11 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: purple)),
+      );
+    }
     final question = questions[currentQuestion];
 
     return Scaffold(
@@ -760,7 +1155,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'QUESTION ${currentQuestion + 1} OF ${questions.length}',
+                    'QUESTION ${currentQuestion + 1} OF 5',
                     style: const TextStyle(
                       color: purple,
                       fontWeight: FontWeight.bold,
@@ -771,6 +1166,23 @@ class _QuizScreenState extends State<QuizScreen> {
                     style: const TextStyle(color: Colors.grey),
                   ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: palePurple,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '$difficultyLabel LEVEL',
+                  style: const TextStyle(
+                    color: purple,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.8,
+                  ),
+                ),
               ),
               const SizedBox(height: 14),
               ClipRRect(
@@ -917,6 +1329,7 @@ class ProgressScreen extends StatelessWidget {
       {'name': '3-Day Streak', 'detail': 'Learn 3 days in a row', 'icon': Icons.local_fire_department_rounded, 'unlocked': progress.streak >= 3},
       {'name': 'Week Warrior', 'detail': 'Reach a 7-day streak', 'icon': Icons.military_tech_rounded, 'unlocked': progress.streak >= 7},
       {'name': 'Sharp Thinker', 'detail': 'Reach 80% accuracy (5+ questions)', 'icon': Icons.psychology_rounded, 'unlocked': progress.accuracy >= 0.8 && progress.answered >= 5},
+      {'name': 'XP Collector', 'detail': 'Earn 500 total XP', 'icon': Icons.workspace_premium_rounded, 'unlocked': progress.xp >= 500},
     ];
 
     return Scaffold(
