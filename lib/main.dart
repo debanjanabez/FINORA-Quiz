@@ -1060,17 +1060,17 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
   String _categoryMascot(String category) {
     switch (category) {
       case 'Budgeting':
-        return '🐱';
+        return '🦉';
       case 'Saving':
-        return '🐱';
+        return '🐷';
       case 'Banking & Interest':
-        return '🐱';
+        return '🐻';
       case 'Digital Safety':
-        return '🐱';
+        return '🦊';
       case 'Loans':
-        return '🐱';
+        return '🐼';
       case 'Investments':
-        return '🐱';
+        return '🐸';
       default:
         return '🐣';
     }
