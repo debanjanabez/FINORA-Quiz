@@ -803,6 +803,52 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
                 'Ready to level up your money skills?',
                 style: TextStyle(color: Colors.grey, fontSize: 15),
               ),
+              const SizedBox(height: 18),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFEDE6FF), Color(0xFFF8F3FF)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Row(
+                  children: [
+                    const FinoMascot(size: 104, mood: FinoMood.happy),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('NORA', style: TextStyle(color: purple, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1.3)),
+                          SizedBox(height: 4),
+                          Text('Your money-learning buddy!', style: TextStyle(color: darkText, fontSize: 17, fontWeight: FontWeight.bold)),
+                          SizedBox(height: 4),
+                          Text('Let’s learn something smart today. ✨', style: TextStyle(color: Colors.black54, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LeaderboardScreen(myXP: progress.xp))),
+                  icon: const Icon(Icons.leaderboard_rounded),
+                  label: const Text('View Leaderboard'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: purple,
+                    side: const BorderSide(color: lightPurple),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                  ),
+                ),
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [
@@ -1014,17 +1060,17 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
   String _categoryMascot(String category) {
     switch (category) {
       case 'Budgeting':
-        return '🦉';
+        return '🐱';
       case 'Saving':
-        return '🐷';
+        return '🐱';
       case 'Banking & Interest':
-        return '🐻';
+        return '🐱';
       case 'Digital Safety':
-        return '🦊';
+        return '🐱';
       case 'Loans':
-        return '🐼';
+        return '🐱';
       case 'Investments':
-        return '🐸';
+        return '🐱';
       default:
         return '🐣';
     }
@@ -1321,14 +1367,20 @@ class _QuizScreenState extends State<QuizScreen> {
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: palePurple,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Text(
-                    '${selectedAnswer == question.answer ? 'Correct! 🎉' : 'Not quite!'}\n${question.explanation}',
-                    style: const TextStyle(color: darkText, height: 1.5),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: palePurple, borderRadius: BorderRadius.circular(18)),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      FinoMascot(size: 76, mood: selectedAnswer == question.answer ? FinoMood.celebrate : FinoMood.encourage),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${selectedAnswer == question.answer ? 'Purr-fect! 🎉' : 'Keep going! 💜'}\n${question.explanation}',
+                          style: const TextStyle(color: darkText, height: 1.45),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -1495,6 +1547,179 @@ class ProgressScreen extends StatelessWidget {
   }
 }
 
+
+// NORA — FINORA'S PURPLE-HOODIE CAT MASCOT
+// Drawn directly in Flutter so no image assets or extra packages are required.
+enum FinoMood { happy, thinking, celebrate, encourage }
+
+class FinoMascot extends StatelessWidget {
+  final double size;
+  final FinoMood mood;
+  const FinoMascot({super.key, this.size = 110, this.mood = FinoMood.happy});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(painter: _FinoPainter(mood)),
+  );
+}
+
+class _FinoPainter extends CustomPainter {
+  final FinoMood mood;
+  _FinoPainter(this.mood);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sx = size.width / 120;
+    final sy = size.height / 120;
+    canvas.save();
+    canvas.scale(sx, sy);
+    final hoodie = Paint()..color = const Color(0xFF7655D6);
+    final fur = Paint()..color = const Color(0xFFB99AF2);
+    final cream = Paint()..color = const Color(0xFFFFF4E8);
+    final pink = Paint()..color = const Color(0xFFF3A9C6);
+    final dark = Paint()..color = const Color(0xFF382B54);
+    final goldPaint = Paint()..color = gold;
+    // Hoodie body and hood.
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(17, 59, 86, 59), const Radius.circular(28)), hoodie);
+    canvas.drawCircle(const Offset(60, 65), 43, hoodie);
+    // Ears and inner ears.
+    final ears = Path()..moveTo(24, 40)..lineTo(27, 5)..lineTo(53, 25)..close()
+      ..moveTo(67, 25)..lineTo(94, 5)..lineTo(97, 41)..close();
+    canvas.drawPath(ears, fur);
+    final inner = Path()..moveTo(31, 29)..lineTo(32, 14)..lineTo(45, 27)..close()
+      ..moveTo(76, 27)..lineTo(89, 14)..lineTo(90, 30)..close();
+    canvas.drawPath(inner, pink);
+    // Face.
+    canvas.drawOval(const Rect.fromLTWH(25, 22, 70, 72), cream);
+    // Eyes.
+    if (mood == FinoMood.thinking) {
+      canvas.drawOval(const Rect.fromLTWH(40, 49, 7, 11), dark);
+      canvas.drawOval(const Rect.fromLTWH(72, 45, 7, 11), dark);
+    } else {
+      canvas.drawCircle(const Offset(44, 53), 4.2, dark);
+      canvas.drawCircle(const Offset(76, 53), 4.2, dark);
+      final shine = Paint()..color = Colors.white;
+      canvas.drawCircle(const Offset(45, 51), 1.4, shine);
+      canvas.drawCircle(const Offset(77, 51), 1.4, shine);
+    }
+    canvas.drawCircle(const Offset(33, 64), 4, pink);
+    canvas.drawCircle(const Offset(87, 64), 4, pink);
+    final nose = Path()..moveTo(57, 63)..quadraticBezierTo(60, 59, 63, 63)..quadraticBezierTo(60, 68, 57, 63);
+    canvas.drawPath(nose, Paint()..color = const Color(0xFFDA8BAA));
+    final mouth = Paint()..color = const Color(0xFF382B54)..style = PaintingStyle.stroke..strokeWidth = 1.5..strokeCap = StrokeCap.round;
+    canvas.drawArc(const Rect.fromLTWH(55, 64, 5, 5), 0, 1.5, false, mouth);
+    canvas.drawArc(const Rect.fromLTWH(60, 64, 5, 5), 1.6, 1.5, false, mouth);
+    // Hoodie strings and golden growth-chart badge.
+    final stringPaint = Paint()..color = const Color(0xFFE8DFFF)..strokeWidth = 2..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(49, 91), const Offset(46, 103), stringPaint);
+    canvas.drawLine(const Offset(71, 91), const Offset(74, 103), stringPaint);
+    canvas.drawCircle(const Offset(60, 101), 9, goldPaint);
+    final chart = Paint()..color = purple..strokeWidth = 1.8..strokeCap = StrokeCap.round..style = PaintingStyle.stroke;
+    final chartPath = Path()..moveTo(54, 104)..lineTo(58, 100)..lineTo(61, 102)..lineTo(66, 96);
+    canvas.drawPath(chartPath, chart);
+    if (mood == FinoMood.celebrate) {
+      canvas.drawCircle(const Offset(12, 20), 3, goldPaint);
+      canvas.drawCircle(const Offset(108, 25), 3, goldPaint);
+      canvas.drawCircle(const Offset(13, 83), 2.5, Paint()..color = lightPurple);
+      canvas.drawCircle(const Offset(107, 80), 2.5, Paint()..color = lightPurple);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _FinoPainter oldDelegate) => oldDelegate.mood != mood;
+}
+
+// LEADERBOARD — SAMPLE RANKINGS UNTIL THE TEAM BACKEND IS CONNECTED
+class LeaderboardScreen extends StatefulWidget {
+  final int myXP;
+  const LeaderboardScreen({super.key, required this.myXP});
+
+  @override
+  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
+}
+
+class _LeaderboardScreenState extends State<LeaderboardScreen> {
+  String period = 'Weekly';
+
+  List<Map<String, dynamic>> get entries {
+    final multiplier = period == 'Monthly' ? 4 : period == 'All time' ? 12 : 1;
+    final rows = <Map<String, dynamic>>[
+      {'name': 'Aarav', 'xp': 860 * multiplier, 'avatar': '🧑🏻‍🚀'},
+      {'name': 'Meera', 'xp': 740 * multiplier, 'avatar': '👩🏽‍🎨'},
+      {'name': 'Ishaan', 'xp': 620 * multiplier, 'avatar': '🧑🏽‍💻'},
+      {'name': 'You', 'xp': widget.myXP, 'avatar': '🐱', 'you': true},
+      {'name': 'Anaya', 'xp': 480 * multiplier, 'avatar': '👩🏻‍🎓'},
+      {'name': 'Kabir', 'xp': 350 * multiplier, 'avatar': '🧑🏾‍🎤'},
+      {'name': 'Riya', 'xp': 290 * multiplier, 'avatar': '👩🏼‍💼'},
+    ];
+    rows.sort((a, b) => (b['xp'] as int).compareTo(a['xp'] as int));
+    return rows;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ranked = entries;
+    final myRank = ranked.indexWhere((e) => e['you'] == true) + 1;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Leaderboard', style: TextStyle(fontWeight: FontWeight.bold))),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(gradient: const LinearGradient(colors: [purple, Color(0xFF9679E8)]), borderRadius: BorderRadius.circular(22)),
+              child: Row(children: [
+                const FinoMascot(size: 92, mood: FinoMood.celebrate),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Climb the FINORA ranks!', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 5),
+                  Text('You are #$myRank right now. Keep earning XP!', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                ])),
+              ]),
+            ),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: const Color(0xFFEDE6FF), borderRadius: BorderRadius.circular(14)),
+              child: Row(children: ['Weekly', 'Monthly', 'All time'].map((label) => Expanded(child: GestureDetector(
+                onTap: () => setState(() => period = label),
+                child: AnimatedContainer(duration: const Duration(milliseconds: 180), padding: const EdgeInsets.symmetric(vertical: 11), decoration: BoxDecoration(color: period == label ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(11)), child: Text(label, textAlign: TextAlign.center, style: TextStyle(color: period == label ? purple : Colors.grey[700], fontWeight: FontWeight.bold, fontSize: 12))),
+              ))).toList()),
+            ),
+            const SizedBox(height: 12),
+            const Text('TOP LEARNERS', style: TextStyle(color: purple, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+            const SizedBox(height: 8),
+            ...ranked.asMap().entries.map((entry) {
+              final rank = entry.key + 1;
+              final person = entry.value;
+              final isYou = person['you'] == true;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                decoration: BoxDecoration(color: isYou ? const Color(0xFFEDE6FF) : Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: isYou ? lightPurple : const Color(0xFFECE7F4), width: isYou ? 1.6 : 1)),
+                child: Row(children: [
+                  SizedBox(width: 28, child: Text(rank == 1 ? '🥇' : rank == 2 ? '🥈' : rank == 3 ? '🥉' : '#$rank', style: const TextStyle(fontWeight: FontWeight.bold, color: darkText))),
+                  CircleAvatar(radius: 21, backgroundColor: palePurple, child: Text(person['avatar'] as String, style: const TextStyle(fontSize: 20))),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(isYou ? 'You (NORA fan!)' : person['name'] as String, style: TextStyle(fontWeight: FontWeight.bold, color: isYou ? purple : darkText))),
+                  Text('${person['xp']} XP', style: const TextStyle(fontWeight: FontWeight.w800, color: purple)),
+                ]),
+              );
+            }),
+            const SizedBox(height: 8),
+            const Text('Demo leaderboard • Live class rankings will appear after backend integration.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 11, height: 1.4)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // RESULTS SCREEN
 class ResultScreen extends StatelessWidget {
   final String category;
@@ -1527,7 +1752,9 @@ class ResultScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.emoji_events_rounded, color: gold, size: 90),
+                const FinoMascot(size: 150, mood: FinoMood.celebrate),
+                const SizedBox(height: 8),
+                const Icon(Icons.emoji_events_rounded, color: gold, size: 72),
                 const SizedBox(height: 22),
                 const Text(
                   'Quiz Completed!',
