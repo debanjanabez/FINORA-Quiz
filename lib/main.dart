@@ -1035,10 +1035,16 @@ class CategorySelectionScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text('$withinLevel/100 XP to Level ${level + 1}', style: const TextStyle(fontSize: 11, color: Colors.grey)),
                     const SizedBox(height: 10),
-                    SizedBox(width: double.infinity, child: ElevatedButton(
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => QuizScreen(category: name, onQuizCompleted: onQuizCompleted))),
+                    SizedBox(width: double.infinity, child: ElevatedButton.icon(
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CategoryJourneyScreen(
+                        category: name,
+                        animal: _animal(name),
+                        progress: progress,
+                        onQuizCompleted: onQuizCompleted,
+                      ))),
+                      icon: const Icon(Icons.route_rounded, size: 18),
+                      label: const Text('Explore learning path'),
                       style: ElevatedButton.styleFrom(backgroundColor: purple, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                      child: const Text('Start this quiz'),
                     )),
                   ],
                 ),
@@ -1049,6 +1055,220 @@ class CategorySelectionScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+// VISUAL LEVEL UNLOCK JOURNEY
+class CategoryJourneyScreen extends StatelessWidget {
+  final String category;
+  final String animal;
+  final FinoraProgress progress;
+  final void Function(String category, int xp, int score, int total) onQuizCompleted;
+
+  const CategoryJourneyScreen({
+    super.key,
+    required this.category,
+    required this.animal,
+    required this.progress,
+    required this.onQuizCompleted,
+  });
+
+  static const List<String> levelNames = [
+    'Money Rookie',
+    'Smart Explorer',
+    'Money Builder',
+    'Finance Pro',
+    'Money Master',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final earned = progress.xpFor(category);
+    final currentLevel = progress.levelFor(category);
+    final currentProgress = progress.xpInLevelFor(category);
+
+    return Scaffold(
+      backgroundColor: lavender,
+      appBar: AppBar(
+        title: Text('$category Journey'),
+        backgroundColor: lavender,
+        elevation: 0,
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [purple, Color(0xFF9278E5)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 62,
+                    height: 62,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.18),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(animal, style: const TextStyle(fontSize: 36)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('YOUR LEARNING ADVENTURE', style: TextStyle(color: Colors.white70, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 5),
+                        Text(category, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        Text('$earned XP collected • Level $currentLevel', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Your path', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: darkText)),
+                Text('$currentProgress / 100 XP', style: const TextStyle(color: purple, fontWeight: FontWeight.bold, fontSize: 12)),
+              ],
+            ),
+            const SizedBox(height: 5),
+            const Text('Complete a level to unlock the next milestone.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 590,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: JourneyPathPainter(),
+                        ),
+                      ),
+                      for (int i = 0; i < 5; i++)
+                        Positioned(
+                          top: 8.0 + i * 112,
+                          left: i.isEven ? 4 : null,
+                          right: i.isOdd ? 4 : null,
+                          child: SizedBox(
+                            width: constraints.maxWidth * 0.69,
+                            child: _journeyNode(context, i, earned),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFE9E2F8))),
+              child: Row(
+                children: [
+                  const Icon(Icons.lightbulb_rounded, color: gold, size: 25),
+                  const SizedBox(width: 10),
+                  const Expanded(child: Text('Tip: Every quiz earns XP. Keep practising to move along your path!', style: TextStyle(color: darkText, fontSize: 12, height: 1.4))),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _journeyNode(BuildContext context, int index, int earned) {
+    final level = index + 1;
+    final requiredXP = index * 100;
+    final completed = earned >= level * 100;
+    final unlocked = earned >= requiredXP;
+    final current = unlocked && !completed;
+    final Color nodeColor = completed ? const Color(0xFF55B88A) : current ? purple : const Color(0xFFD8D2E5);
+
+    return GestureDetector(
+      onTap: unlocked
+          ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => QuizScreen(category: category, onQuizCompleted: onQuizCompleted)))
+          : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: current ? purple : completed ? const Color(0xFFB9E5D1) : const Color(0xFFE5E0ED), width: current ? 2 : 1),
+          boxShadow: [BoxShadow(color: nodeColor.withOpacity(current ? 0.15 : 0.07), blurRadius: 12, offset: const Offset(0, 5))],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: nodeColor.withOpacity(0.13), shape: BoxShape.circle, border: Border.all(color: nodeColor, width: 2)),
+              child: Icon(completed ? Icons.check_rounded : unlocked ? Icons.star_rounded : Icons.lock_rounded, color: nodeColor, size: 25),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('LEVEL $level', style: TextStyle(color: nodeColor, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  const SizedBox(height: 2),
+                  Text(levelNames[index], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: darkText, fontSize: 12, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 3),
+                  Text(completed ? 'Completed!' : unlocked ? (current ? 'You are here • $earned XP' : 'Ready to explore') : 'Unlock at $requiredXP XP', style: const TextStyle(color: Colors.grey, fontSize: 9)),
+                ],
+              ),
+            ),
+            if (unlocked) Icon(completed ? Icons.check_circle_rounded : Icons.play_circle_fill_rounded, color: nodeColor, size: 23),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class JourneyPathPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFCFC1F1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+
+    final centers = <Offset>[];
+    for (int i = 0; i < 5; i++) {
+      final x = i.isEven ? size.width * 0.35 : size.width * 0.65;
+      centers.add(Offset(x, 48 + i * 112));
+    }
+    final path = Path()..moveTo(centers.first.dx, centers.first.dy);
+    for (int i = 1; i < centers.length; i++) {
+      final previous = centers[i - 1];
+      final current = centers[i];
+      path.cubicTo(previous.dx, previous.dy + 55, current.dx, current.dy - 55, current.dx, current.dy);
+    }
+    canvas.drawPath(path, paint);
+
+    final dotPaint = Paint()..color = const Color(0xFFB69AF5);
+    for (final point in centers) {
+      canvas.drawCircle(point, 5, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 // QUIZ / MCQ SCREEN
@@ -1783,7 +2003,7 @@ class ResultScreen extends StatelessWidget {
                   height: 54,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.popUntil(context, (route) => route.isFirst);
+                      Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: purple,
