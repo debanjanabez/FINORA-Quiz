@@ -592,6 +592,7 @@ class FinoraProgress {
   int correct;
   int answered;
   String lastActiveDate;
+  Map<String, int> categoryXP;
 
   FinoraProgress({
     this.xp = 0,
@@ -600,10 +601,12 @@ class FinoraProgress {
     this.correct = 0,
     this.answered = 0,
     this.lastActiveDate = '',
-  });
+    Map<String, int>? categoryXP,
+  }) : categoryXP = categoryXP ?? {}; 
 
-  int get level => (xp ~/ 100) + 1;
-  int get xpInLevel => xp % 100;
+  int levelFor(String category) => ((categoryXP[category] ?? 0) ~/ 100) + 1;
+  int xpInLevelFor(String category) => (categoryXP[category] ?? 0) % 100;
+  int xpFor(String category) => categoryXP[category] ?? 0;
   double get accuracy => answered == 0 ? 0 : correct / answered;
 
   static Future<FinoraProgress> load() async {
@@ -615,6 +618,10 @@ class FinoraProgress {
       correct: prefs.getInt('finora_correct') ?? 0,
       answered: prefs.getInt('finora_answered') ?? 0,
       lastActiveDate: prefs.getString('finora_last_active') ?? '',
+      categoryXP: {
+        for (final category in quizData.keys)
+          category: prefs.getInt('finora_category_xp_${category.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}') ?? 0,
+      },
     );
   }
 
@@ -626,10 +633,15 @@ class FinoraProgress {
     await prefs.setInt('finora_correct', correct);
     await prefs.setInt('finora_answered', answered);
     await prefs.setString('finora_last_active', lastActiveDate);
+    for (final entry in categoryXP.entries) {
+      final key = entry.key.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+      await prefs.setInt('finora_category_xp_$key', entry.value);
+    }
   }
 
-  void recordQuiz(int earnedXP, int score, int total) {
+  void recordQuiz(String category, int earnedXP, int score, int total) {
     xp += earnedXP;
+    categoryXP[category] = (categoryXP[category] ?? 0) + earnedXP;
     quizzes++;
     correct += score;
     answered += total;
@@ -695,7 +707,6 @@ class QuizHomeScreen extends StatefulWidget {
 }
 
 class _QuizHomeScreenState extends State<QuizHomeScreen> {
-  String selectedCategory = 'Budgeting';
   FinoraProgress progress = FinoraProgress();
   bool isLoadingProgress = true;
 
@@ -714,9 +725,9 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
     });
   }
 
-  Future<void> _recordQuiz(int xp, int score, int total) async {
+  Future<void> _recordQuiz(String category, int xp, int score, int total) async {
     setState(() {
-      progress.recordQuiz(xp, score, total);
+      progress.recordQuiz(category, xp, score, total);
     });
     await progress.save();
   }
@@ -743,10 +754,11 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => QuizScreen(
-          category: selectedCategory,
-          onQuizCompleted: (xp, score, total) {
-            _recordQuiz(xp, score, total);
+        builder: (_) => CategorySelectionScreen(
+          categories: categories,
+          progress: progress,
+          onQuizCompleted: (category, xp, score, total) {
+            _recordQuiz(category, xp, score, total);
           },
         ),
       ),
@@ -866,32 +878,6 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'LEVEL ${progress.level}',
-                    style: const TextStyle(
-                      color: purple,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    '${progress.xpInLevel}/100 XP to next level',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: LinearProgressIndicator(
-                  value: progress.xpInLevel / 100,
-                  minHeight: 8,
-                  backgroundColor: const Color(0xFFE7DFFC),
-                  color: lightPurple,
-                ),
-              ),
               const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity,
@@ -910,143 +896,18 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Your learning journey',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                  color: darkText,
-                ),
-              ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: const LinearProgressIndicator(
-                  value: 0.4,
-                  minHeight: 10,
-                  backgroundColor: Color(0xFFE7DFFC),
-                  color: purple,
-                ),
-              ),
-              const SizedBox(height: 30),
-              const Text(
-                'Choose your topic',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.bold,
-                  color: darkText,
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Pick a topic and test your knowledge!',
-                style: TextStyle(color: Colors.grey),
-              ),
-              const SizedBox(height: 18),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: categories.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: MediaQuery.of(context).size.width >= 1000 ? 3 : 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: MediaQuery.of(context).size.width >= 1000 ? 2.05 : 1.65,
-                ),
-                itemBuilder: (context, index) {
-                  final category = categories[index];
-                  final isSelected = selectedCategory == category['name'];
-
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedCategory = category['name'] as String;
-                      });
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: isSelected ? purple : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected ? purple : const Color(0xFFE9E2F8),
-                        ),
-                      ),
-                      child: Stack(
-                        children: [
-                          Align(
-                            alignment: Alignment.topRight,
-                            child: Container(
-                              width: 43,
-                              height: 43,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? Colors.white.withValues(alpha: 0.16)
-                                    : palePurple,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                _categoryMascot(category['name'] as String),
-                                style: const TextStyle(fontSize: 23),
-                              ),
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  category['icon'] as IconData,
-                                  color: isSelected ? Colors.white : purple,
-                                  size: 21,
-                                ),
-                                const SizedBox(height: 9),
-                                Text(
-                                  category['name'] as String,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                    color: isSelected ? Colors.white : darkText,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  'Tap to practice',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: isSelected ? Colors.white70 : Colors.grey,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
               const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
-                height: 55,
-                child: ElevatedButton(
+                height: 58,
+                child: ElevatedButton.icon(
                   onPressed: startQuiz,
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('Start Quiz', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: purple,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(17),
-                    ),
-                  ),
-                  child: const Text(
-                    'Start Quiz →',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
                   ),
                 ),
               ),
@@ -1111,10 +972,89 @@ class _QuizHomeScreenState extends State<QuizHomeScreen> {
   }
 }
 
+// CATEGORY SELECTION SCREEN
+class CategorySelectionScreen extends StatelessWidget {
+  final List<Map<String, dynamic>> categories;
+  final FinoraProgress progress;
+  final void Function(String category, int xp, int score, int total) onQuizCompleted;
+
+  const CategorySelectionScreen({
+    super.key,
+    required this.categories,
+    required this.progress,
+    required this.onQuizCompleted,
+  });
+
+  String _animal(String category) {
+    switch (category) {
+      case 'Budgeting': return '🦉';
+      case 'Saving': return '🐷';
+      case 'Banking & Interest': return '🐻';
+      case 'Digital Safety': return '🦊';
+      case 'Loans': return '🐼';
+      case 'Investments': return '🐸';
+      default: return '🐣';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Choose a vertical')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Text('What would you like to practise?', style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: darkText)),
+            const SizedBox(height: 6),
+            const Text('Every topic has its own level and progress bar.', style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 20),
+            ...categories.map((category) {
+              final name = category['name'] as String;
+              final xp = progress.xpFor(name);
+              final level = progress.levelFor(name);
+              final withinLevel = progress.xpInLevelFor(name);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 13),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE9E2F8))),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(width: 46, height: 46, alignment: Alignment.center, decoration: const BoxDecoration(color: palePurple, shape: BoxShape.circle), child: Text(_animal(name), style: const TextStyle(fontSize: 25))),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: darkText)),
+                        Text('Level $level  •  $xp XP earned', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                      ])),
+                      const Icon(Icons.chevron_right_rounded, color: purple),
+                    ]),
+                    const SizedBox(height: 13),
+                    ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: withinLevel / 100, minHeight: 8, backgroundColor: const Color(0xFFE7DFFC), color: purple)),
+                    const SizedBox(height: 6),
+                    Text('$withinLevel/100 XP to Level ${level + 1}', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                    const SizedBox(height: 10),
+                    SizedBox(width: double.infinity, child: ElevatedButton(
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => QuizScreen(category: name, onQuizCompleted: onQuizCompleted))),
+                      style: ElevatedButton.styleFrom(backgroundColor: purple, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                      child: const Text('Start this quiz'),
+                    )),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // QUIZ / MCQ SCREEN
 class QuizScreen extends StatefulWidget {
   final String category;
-  final void Function(int xp, int score, int total) onQuizCompleted;
+  final void Function(String category, int xp, int score, int total) onQuizCompleted;
 
   const QuizScreen({
     super.key,
@@ -1201,7 +1141,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final perfectBonus = score == questions.length ? 25 : 0;
     final comboBonus = bestCombo >= 3 ? 10 : 0;
     final earnedXP = (score * 10) + 20 + perfectBonus + comboBonus;
-    widget.onQuizCompleted(earnedXP, score, questions.length);
+    widget.onQuizCompleted(widget.category, earnedXP, score, questions.length);
     final navigator = Navigator.of(context);
 
     navigator.pushReplacement(
@@ -1460,25 +1400,36 @@ class ProgressScreen extends StatelessWidget {
                 children: [
                   const Text('YOUR FINORA JOURNEY', style: TextStyle(color: Colors.white70, letterSpacing: 1, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
-                  Text('Level ${progress.level}', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+                  Text('${progress.xp} total XP', style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
-                  Text('${progress.xp} total XP', style: const TextStyle(color: Colors.white, fontSize: 16)),
-                  const SizedBox(height: 16),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: LinearProgressIndicator(
-                      value: progress.xpInLevel / 100,
-                      minHeight: 9,
-                      backgroundColor: Colors.white30,
-                      color: gold,
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-                  Text('${progress.xpInLevel}/100 XP to the next level', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  const Text('Your levels grow separately in each vertical.', style: TextStyle(color: Colors.white70, fontSize: 13)),
                 ],
               ),
             ),
             const SizedBox(height: 22),
+            const Text('Your vertical levels', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: darkText)),
+            const SizedBox(height: 12),
+            ...quizData.keys.map((category) {
+              final xp = progress.xpFor(category);
+              final level = progress.levelFor(category);
+              final current = progress.xpInLevelFor(category);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 11),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFE9E2F8))),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Expanded(child: Text(category, style: const TextStyle(fontWeight: FontWeight.bold, color: darkText))),
+                    Text('Level $level', style: const TextStyle(color: purple, fontWeight: FontWeight.bold)),
+                  ]),
+                  const SizedBox(height: 9),
+                  ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: current / 100, minHeight: 8, backgroundColor: const Color(0xFFE7DFFC), color: purple)),
+                  const SizedBox(height: 5),
+                  Text('$current/100 XP to next level  •  $xp total in this vertical', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                ]),
+              );
+            }),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(child: _metric('🔥', '${progress.streak}', 'Day streak')),
